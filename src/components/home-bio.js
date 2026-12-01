@@ -35,6 +35,10 @@ template.innerHTML = `
       color: rgba(255, 255, 255, 0.6);
     }
 
+    [hidden] {
+      display: none;
+    }
+
     @media (max-width: 1023px) {
       .manifesto,
       .blurb {
@@ -67,20 +71,7 @@ template.innerHTML = `
   </div>
 `;
 
-const WEATHER_URL =
-  'https://api.open-meteo.com/v1/forecast?latitude=40.8894&longitude=-111.8808&current=temperature_2m,weather_code&temperature_unit=fahrenheit';
-
-function codeToLabel(code) {
-  if (code === 0) return 'Clear';
-  if (code === 1 || code === 2) return 'Partly Cloudy';
-  if (code === 3) return 'Cloudy';
-  if (code === 45 || code === 48) return 'Fog';
-  if (code >= 51 && code <= 57) return 'Drizzle';
-  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return 'Rain';
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'Snow';
-  if (code === 95 || code === 96 || code === 99) return 'Thunderstorm';
-  return '';
-}
+const WEATHER_URL = '/api/weather';
 
 class HomeBio extends HTMLElement {
   constructor() {
@@ -90,16 +81,24 @@ class HomeBio extends HTMLElement {
   }
 
   async connectedCallback() {
+    const el = this.shadowRoot.getElementById('weather');
     try {
       const res = await fetch(WEATHER_URL);
-      if (!res.ok) return;
-      const { current } = await res.json();
-      const temp = Math.round(current.temperature_2m);
-      const label = codeToLabel(current.weather_code);
-      const el = this.shadowRoot.getElementById('weather');
-      if (el) el.textContent = label ? `${temp}°F • ${label}` : `${temp}°F`;
+      if (!res.ok) {
+        if (el) el.hidden = true;
+        return;
+      }
+      const { temp, label } = await res.json();
+      if (typeof temp !== 'number' || Number.isNaN(temp)) {
+        if (el) el.hidden = true;
+        return;
+      }
+      if (el) {
+        el.hidden = false;
+        el.textContent = label ? `${temp}°F • ${label}` : `${temp}°F`;
+      }
     } catch {
-      /* keep static fallback */
+      if (el) el.hidden = true;
     }
   }
 }
