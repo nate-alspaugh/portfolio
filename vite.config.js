@@ -3,6 +3,7 @@ import { writeFile, mkdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { projectsMeta } from './src/data/projects-meta.js';
 import { renderCaseStudyContent, escapeHtml } from './src/lib/case-study-html.js';
+import weatherHandler from './api/weather.js';
 
 const SITE_URL = 'https://nathanalspaugh.com';
 const BASE_TITLE = 'Nathan Alspaugh | AI-Native Sr. Product Designer';
@@ -177,6 +178,23 @@ function prerenderPlugin() {
   };
 }
 
+function weatherDevPlugin() {
+  const middleware = (req, res, next) => {
+    const pathname = req.url?.split('?')[0];
+    if (pathname !== '/api/weather') return next();
+    weatherHandler(req, res);
+  };
+  return {
+    name: 'portfolio-weather-dev',
+    configureServer(server) {
+      server.middlewares.use(middleware);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(middleware);
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [prerenderPlugin()],
+  plugins: [weatherDevPlugin(), prerenderPlugin()],
 });
