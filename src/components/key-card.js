@@ -452,7 +452,7 @@ class KeyCard extends HTMLElement {
 
   connectedCallback() {
     const photo = this.shadowRoot.querySelector('.photo');
-    photo.src = cutoutUrl;
+    photo.src = typeof cutoutUrl === 'string' ? cutoutUrl : cutoutUrl.src;
 
     this._card = this.shadowRoot.querySelector('.key-card');
     this._canvas = this.shadowRoot.querySelector('.foil-canvas');

@@ -1,8 +1,57 @@
-// Text-only project metadata. Single source of truth for case study copy.
-// No asset imports — safe to import from Node (e.g. the build-time prerender plugin).
-// src/data/projects.js merges this with hashed asset URLs at runtime.
+import type { ImageMetadata } from 'astro';
 
-export const projectsMeta = [
+import vozeHero from '../assets/voze-dribble-shot.png';
+import componentForgeHero from '../assets/component-forge-hero-shot.jpg';
+import particleCanvasBase from '../assets/canvas-base.mp4';
+import particleAnnotationFeatures from '../assets/annotation-features.mp4';
+import particleAddCompany from '../assets/add-company.mp4';
+import companyAskTrigger from '../assets/company-ask-trigger.png';
+import companyAskAsking from '../assets/company-ask-asking.png';
+import companyAskResponse from '../assets/company-ask-response.png';
+import companyMultiInput from '../assets/company-multi-input.png';
+import highlightExtraction from '../assets/highlight-extraction.png';
+import improvedEmptyState from '../assets/improved-empty-state.png';
+import fileUpload from '../assets/file-upload.png';
+import askQuestionActionUpdates from '../assets/ask-question-action-updates.png';
+import tylerQuote from '../assets/tyler-quote.png';
+import upsellOpportunity from '../assets/upsell-opportunity.png';
+
+export type ProjectSection =
+  | { type: 'hero-placeholder'; label?: string }
+  | { type: 'section'; heading: string; body?: string; items?: string[] }
+  | { type: 'paragraph'; body: string; items?: string[] }
+  | { type: 'inline-text'; text: string }
+  | { type: 'list-items'; items: string[] }
+  | { type: 'callout'; eyebrow?: string; body: string; quoteLabel?: string; quote?: string }
+  | { type: 'image'; image: ImageMetadata; label?: string; aspectRatio?: string }
+  | {
+      type: 'feature';
+      caption?: string;
+      label?: string;
+      image?: ImageMetadata;
+      video?: string;
+      aspectRatio?: string;
+    }
+  | {
+      type: 'carousel';
+      caption?: string;
+      images: { image: ImageMetadata; alt: string }[];
+    };
+
+export interface Project {
+  slug: string;
+  title: string;
+  accent: string;
+  year: string;
+  description: string;
+  intro?: string;
+  comingSoon?: boolean;
+  heroImage?: ImageMetadata;
+  heroVideo?: string;
+  sections?: ProjectSection[];
+}
+
+export const projects: Project[] = [
   {
     slug: 'particle-finance-research-canvas',
     title: 'Particle — Finance Research Canvas',
@@ -10,7 +59,8 @@ export const projectsMeta = [
     year: '2026',
     description:
       'An AI-powered spatial research canvas that lets investors capture, annotate, and connect company data. Designed at Particle.',
-    intro: `Canvas as Collaborator: an AI powered spatial research surface for investors`,
+    intro: 'Canvas as Collaborator: an AI powered spatial research surface for investors',
+    heroVideo: particleCanvasBase,
     sections: [
       {
         type: 'section',
@@ -38,28 +88,45 @@ From there, a second insight locked the design in: the canvas isn't paired with 
       },
       {
         type: 'feature',
+        video: particleAnnotationFeatures,
         caption:
           'Annotation tools — sticky notes, floating text, and lines to annotate your thoughts on the canvas',
       },
-      { type: 'feature', caption: 'Add company node from publicly traded company' },
+      {
+        type: 'feature',
+        video: particleAddCompany,
+        caption: 'Add company node from publicly traded company',
+      },
       {
         type: 'carousel',
         caption: 'LLM-driven queries with easy point-and-click context adding',
+        images: [
+          { image: companyAskTrigger, alt: 'Company ask question trigger' },
+          { image: companyAskAsking, alt: 'Company ask question being asked' },
+          { image: companyAskResponse, alt: 'Company ask question response' },
+        ],
       },
       {
         type: 'feature',
+        image: companyMultiInput,
         caption:
           "Select multiple canvas items to add context to your prompt — helps mitigate typing fatigue when you're in flow researching",
       },
       {
         type: 'feature',
-        caption: 'Easily extract insights by highlighting content from a query and creating a sticky note',
+        image: highlightExtraction,
+        caption:
+          'Easily extract insights by highlighting content from a query and creating a sticky note',
       },
       {
         type: 'paragraph',
         body: `Once I had a working prototype on paper, I had presented it to the team during our weekly call. It spurred an awesome conversation with feedback like "this could be our defining feature" and "I feel like you just invented the mouse". A lot of great back and forth around its potential and inspiration of what to add to it. This was actually one of the greatest moments in my career.`,
       },
-      { type: 'image', label: 'Quote from Tyler' },
+      {
+        type: 'image',
+        image: tylerQuote,
+        label: 'Quote from Tyler',
+      },
       {
         type: 'section',
         heading: 'Following Additions / Improvements',
@@ -67,16 +134,29 @@ From there, a second insight locked the design in: the canvas isn't paired with 
       },
       {
         type: 'feature',
+        image: improvedEmptyState,
         caption: 'Better zero state — gives users an idea of what they could start adding to the canvas',
       },
-      { type: 'feature', caption: 'File uploading — query a file and extract insights (shout out to Marcel)' },
-      { type: 'feature', caption: "Out-of-the-box company actions from Tyler's work on insights" },
+      {
+        type: 'feature',
+        image: fileUpload,
+        caption: 'File uploading — query a file and extract insights (shout out to Marcel)',
+      },
+      {
+        type: 'feature',
+        image: askQuestionActionUpdates,
+        caption: "Out-of-the-box company actions from Tyler's work on insights",
+      },
       {
         type: 'section',
         heading: 'Research Feedback Highlights',
         body: `After we went through a round of updates, it was demoed to our design partners and potential customers mostly to gauge market appetite. We noticed some top level themes begin to emerge:`,
       },
-      { type: 'feature', caption: 'Emerging feedback trends from our demos' },
+      {
+        type: 'feature',
+        image: upsellOpportunity,
+        caption: 'Emerging feedback trends from our demos',
+      },
       {
         type: 'section',
         heading: 'Outcomes and Learnings',
@@ -102,15 +182,18 @@ From there, a second insight locked the design in: the canvas isn't paired with 
     description:
       'A custom Claude skill for accelerating component design at Particle. Case study coming soon.',
     comingSoon: true,
+    heroImage: componentForgeHero,
   },
   {
     slug: 'voze-mobile-app-redesign',
     title: 'Voze — Mobile App Redesign',
     accent: '#e6399b',
     year: '2024',
-    intro: 'Voze is a 20+ year-old voice-first CRM that lets field reps in heavy-duty trucking and parts sales document customer interactions by voice. These reps aren\'t at a desk — they drive planned routes while fielding inbound calls from other customers, and depending on the industry, sometimes handle parts delivery too. That leaves little time or mental energy to document their interactions. They also work closely with other teams like inside sales, fulfillment, and their managers.',
+    intro:
+      "Voze is a 20+ year-old voice-first CRM that lets field reps in heavy-duty trucking and parts sales document customer interactions by voice. These reps aren't at a desk — they drive planned routes while fielding inbound calls from other customers, and depending on the industry, sometimes handle parts delivery too. That leaves little time or mental energy to document their interactions. They also work closely with other teams like inside sales, fulfillment, and their managers.",
     description: 'A redesign of the Voze mobile app for field workers.',
     comingSoon: true,
+    heroImage: vozeHero,
     sections: [
       {
         type: 'section',
@@ -128,7 +211,7 @@ From there, a second insight locked the design in: the canvas isn't paired with 
       {
         type: 'section',
         heading: 'Discovery — Internal',
-        body: 'We knew there were problems, but wanted to understand how they affected our team members, so we talked with teams across the company. We also wanted a sense of how it was affecting our customers.\n\nWhat we needed to find out:\n- What existing UX issues were prevalent?\n- How was it affecting our company?\n- What teams were being affected?\n\nEmerging insights:\n- Customer churn — clients left to find alternatives, straining our CX team\n- Deals getting dropped — sales couldn\'t reliably demo to prospects; mid-demo snags\n- Mixed bag of retention — many failed to adopt the app, but those who did loved it\n- Strained engineering — lots of resources spent on bugs',
+        body: "We knew there were problems, but wanted to understand how they affected our team members, so we talked with teams across the company. We also wanted a sense of how it was affecting our customers.\n\nWhat we needed to find out:\n- What existing UX issues were prevalent?\n- How was it affecting our company?\n- What teams were being affected?\n\nEmerging insights:\n- Customer churn — clients left to find alternatives, straining our CX team\n- Deals getting dropped — sales couldn't reliably demo to prospects; mid-demo snags\n- Mixed bag of retention — many failed to adopt the app, but those who did loved it\n- Strained engineering — lots of resources spent on bugs",
       },
       {
         type: 'callout',
@@ -138,11 +221,11 @@ From there, a second insight locked the design in: the canvas isn't paired with 
       {
         type: 'section',
         heading: 'Discovery — Users',
-        body: `This clue showed our users falling into a couple of camps:`,
+        body: 'This clue showed our users falling into a couple of camps:',
       },
       {
         type: 'paragraph',
-        body: `**Adopters** those who successfully began using it and found value in it.`,
+        body: '**Adopters** those who successfully began using it and found value in it.',
       },
       {
         type: 'inline-text',
@@ -157,7 +240,7 @@ From there, a second insight locked the design in: the canvas isn't paired with 
       },
       {
         type: 'paragraph',
-        body: `**Inactive users** those who failed to incorporate it into their workflows — new or existing.`,
+        body: '**Inactive users** those who failed to incorporate it into their workflows — new or existing.',
       },
       {
         type: 'inline-text',
@@ -167,7 +250,7 @@ From there, a second insight locked the design in: the canvas isn't paired with 
         type: 'list-items',
         items: [
           'New users: what barriers kept it out of their workflow?',
-          'Existing users: why didn\'t they return to using it?',
+          "Existing users: why didn't they return to using it?",
         ],
       },
       {
@@ -216,13 +299,13 @@ From there, a second insight locked the design in: the canvas isn't paired with 
         items: [
           "While I wasn't with the company at release, I stayed connected with Andrew. The launch was well received based on early feedback.",
           'Dealing with constraints. We couldn\'t leverage automation for everything we\'d like, so making the manual path easier was the next best thing: "When you can\'t remove a step, make it almost free."',
-          'Contextual inquiry is a game changer. Having the full context of a rep\'s day let us identify that through-line a bit better.',
+          "Contextual inquiry is a game changer. Having the full context of a rep's day let us identify that through-line a bit better.",
         ],
       },
     ],
   },
 ];
 
-export function findProjectMeta(slug) {
-  return projectsMeta.find((p) => p.slug === slug) ?? null;
+export function findProject(slug: string): Project | null {
+  return projects.find((p) => p.slug === slug) ?? null;
 }

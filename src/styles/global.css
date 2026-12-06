@@ -4,7 +4,7 @@
 /* Geist Mono - Variable */
 @font-face {
   font-family: 'Geist Mono';
-  src: url('./assets/fonts/geist-mono/GeistMono-Variable.woff2') format('woff2');
+  src: url('../assets/fonts/geist-mono/GeistMono-Variable.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -13,7 +13,7 @@
 /* Geist Pixel variants */
 @font-face {
   font-family: 'Geist Pixel Square';
-  src: url('./assets/fonts/geist-pixel/GeistPixel-Square.woff2') format('woff2');
+  src: url('../assets/fonts/geist-pixel/GeistPixel-Square.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -21,7 +21,7 @@
 
 @font-face {
   font-family: 'Geist Pixel Grid';
-  src: url('./assets/fonts/geist-pixel/GeistPixel-Grid.woff2') format('woff2');
+  src: url('../assets/fonts/geist-pixel/GeistPixel-Grid.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -29,7 +29,7 @@
 
 @font-face {
   font-family: 'Geist Pixel Circle';
-  src: url('./assets/fonts/geist-pixel/GeistPixel-Circle.woff2') format('woff2');
+  src: url('../assets/fonts/geist-pixel/GeistPixel-Circle.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -37,7 +37,7 @@
 
 @font-face {
   font-family: 'Geist Pixel Triangle';
-  src: url('./assets/fonts/geist-pixel/GeistPixel-Triangle.woff2') format('woff2');
+  src: url('../assets/fonts/geist-pixel/GeistPixel-Triangle.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -45,7 +45,7 @@
 
 @font-face {
   font-family: 'Geist Pixel Line';
-  src: url('./assets/fonts/geist-pixel/GeistPixel-Line.woff2') format('woff2');
+  src: url('../assets/fonts/geist-pixel/GeistPixel-Line.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -54,22 +54,44 @@
 /* Panchang - Variable (200-800) via Fontshare */
 @font-face {
   font-family: 'Panchang';
-  src: url('./assets/fonts/pachang/Panchang-Variable.woff2') format('woff2');
+  src: url('../assets/fonts/pachang/Panchang-Variable.woff2') format('woff2');
   font-weight: 200 800;
   font-style: normal;
   font-display: swap;
 }
 
 :root {
+  /* Typography */
   --font-panchang: 'Panchang', sans-serif;
   --font-geist-mono: 'Geist Mono', ui-monospace, SFMono-Regular, 'Roboto Mono', Menlo, Monaco, 'Liberation Mono', 'DejaVu Sans Mono', 'Courier New', monospace;
   --font-geist-pixel: 'Geist Pixel Square', 'Geist Mono', monospace;
   --font-pirata: 'Pirata One', serif;
+
+  /* Naterade design tokens (DESIGN.md) */
+  --color-background: #151614;
+  --color-surface: #1a1b19;
+  --color-surface-deep: #0e0f0d;
+  --color-surface-elevated: #1c1e1c;
+  --color-foreground: #ffffff;
+  --color-accent: #99cc00;
+
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 80px;
 }
 
 body {
   margin: 0;
-  background-color: #151614;
+  background-color: var(--color-background);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -77,9 +99,21 @@ body {
   overflow-x: clip;
 }
 
-#app {
-  min-height: 100vh;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
+
+/* ===========================================================================
+   Home page layout
+   ========================================================================= */
 
 .hero {
   position: relative;
@@ -223,29 +257,14 @@ body {
   }
 }
 
-/* SEO fallback: light-DOM children inside shadow-DOM custom elements stay in
-   the document tree (visible to crawlers/AI agents) but aren't projected by
-   their host's shadow root, so users still see the shadow rendering. */
-home-bio > .seo-fallback,
-key-card > .seo-fallback,
-work-list > .seo-fallback,
-contact-links > .seo-fallback {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
 /* ===========================================================================
-   case-study-page (light DOM)
+   Case study page
    ========================================================================= */
 
-case-study-page {
+.case-study-page {
   display: block;
   min-height: 100vh;
-  color: #fff;
+  color: var(--color-foreground);
   font-family: var(--font-geist-mono);
 }
 
@@ -254,14 +273,14 @@ case-study-page {
   to { opacity: 1; transform: translateY(0); }
 }
 
-case-study-page .cs-wrap {
+.case-study-page .cs-wrap {
   max-width: 960px;
   margin: 0 auto;
   padding: 120px 24px 80px;
   animation: cs-enter 0.45s cubic-bezier(0.33, 1, 0.68, 1) 0.15s both;
 }
 
-case-study-page .cs-eyebrow {
+.case-study-page .cs-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -272,16 +291,16 @@ case-study-page .cs-eyebrow {
   margin-bottom: 18px;
 }
 
-case-study-page .cs-title {
-  font-family: 'Panchang', sans-serif;
+.case-study-page .cs-title {
+  font-family: var(--font-panchang);
   font-weight: 600;
   font-size: clamp(2.5rem, 7vw, 4.5rem);
   line-height: 1;
   margin: 0 0 24px;
-  color: #fff;
+  color: var(--color-foreground);
 }
 
-case-study-page .cs-intro {
+.case-study-page .cs-intro {
   font-size: 0.95rem;
   line-height: 1.7;
   color: rgba(255, 255, 255, 0.7);
@@ -289,17 +308,17 @@ case-study-page .cs-intro {
   white-space: pre-line;
 }
 
-case-study-page .cs-hero-image {
+.case-study-page .cs-hero-image {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   margin: 0 0 48px;
 }
 
-case-study-page .cs-coming-soon {
+.case-study-page .cs-coming-soon {
   border: 1px dashed rgba(255, 255, 255, 0.15);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   padding: 60px 32px;
   text-align: center;
   color: rgba(255, 255, 255, 0.4);
@@ -308,18 +327,18 @@ case-study-page .cs-coming-soon {
   text-transform: uppercase;
 }
 
-case-study-page .cs-sections {
+.case-study-page .cs-sections {
   display: flex;
   flex-direction: column;
-  gap: 48px;
+  gap: var(--space-2xl);
 }
 
-case-study-page .cs-hero-placeholder {
+.case-study-page .cs-hero-placeholder {
   aspect-ratio: 16 / 10;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background:
     radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.05), transparent 40%),
-    linear-gradient(135deg, #1c1e1c 0%, #0e0f0d 100%);
+    linear-gradient(135deg, var(--color-surface-elevated) 0%, var(--color-surface-deep) 100%);
   border: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
   align-items: center;
@@ -330,23 +349,23 @@ case-study-page .cs-hero-placeholder {
   text-transform: uppercase;
 }
 
-case-study-page .cs-section {
+.case-study-page .cs-section {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-md);
 }
 
-case-study-page .cs-section-heading {
-  font-family: 'Panchang', sans-serif;
+.case-study-page .cs-section-heading {
+  font-family: var(--font-panchang);
   font-weight: 600;
   font-size: 1.5rem;
   line-height: 1.15;
   margin: 0;
-  color: #fff;
+  color: var(--color-foreground);
 }
 
-case-study-page .cs-section-body,
-case-study-page .cs-paragraph-body {
+.case-study-page .cs-section-body,
+.case-study-page .cs-paragraph-body {
   font-size: 0.95rem;
   line-height: 1.7;
   color: rgba(255, 255, 255, 0.7);
@@ -354,7 +373,7 @@ case-study-page .cs-paragraph-body {
   white-space: pre-line;
 }
 
-case-study-page .cs-section-list {
+.case-study-page .cs-section-list {
   font-size: 0.95rem;
   line-height: 1.7;
   color: rgba(255, 255, 255, 0.7);
@@ -362,33 +381,33 @@ case-study-page .cs-section-list {
   padding-left: 1.25rem;
 }
 
-case-study-page .cs-section-list li {
+.case-study-page .cs-section-list li {
   margin-bottom: 6px;
 }
 
-case-study-page .cs-section-list li::marker {
+.case-study-page .cs-section-list li::marker {
   color: rgba(255, 255, 255, 0.35);
 }
 
-case-study-page .bold-text {
-  font-family: 'Geist Mono', monospace;
+.case-study-page .bold-text {
+  font-family: var(--font-geist-mono);
   font-weight: 600;
   font-size: 0.95rem;
   line-height: 1.7;
-  color: #fff;
+  color: var(--color-foreground);
 }
 
-case-study-page .inlineSubheading {
+.case-study-page .inlineSubheading {
   font-size: 1.1rem;
   line-height: 1.5;
   font-weight: bold;
   margin: 12px 0 0;
-  color: #fff;
+  color: var(--color-foreground);
 }
 
-case-study-page .cs-callout {
+.case-study-page .cs-callout {
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   padding: 28px;
   display: flex;
   flex-direction: column;
@@ -396,14 +415,14 @@ case-study-page .cs-callout {
   background: rgba(255, 255, 255, 0.02);
 }
 
-case-study-page .cs-callout-eyebrow {
+.case-study-page .cs-callout-eyebrow {
   font-size: 0.7rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.45);
 }
 
-case-study-page .cs-callout-body {
+.case-study-page .cs-callout-body {
   font-size: 0.9rem;
   line-height: 1.7;
   color: rgba(255, 255, 255, 0.75);
@@ -411,7 +430,7 @@ case-study-page .cs-callout-body {
   margin: 0;
 }
 
-case-study-page .cs-callout-quote {
+.case-study-page .cs-callout-quote {
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   padding-top: 14px;
   display: flex;
@@ -419,33 +438,33 @@ case-study-page .cs-callout-quote {
   gap: 4px;
 }
 
-case-study-page .cs-callout-quote-label {
+.case-study-page .cs-callout-quote-label {
   font-size: 0.7rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.4);
 }
 
-case-study-page .cs-callout-quote-text {
+.case-study-page .cs-callout-quote-text {
   font-size: 0.95rem;
-  color: var(--accent, #fff);
+  color: var(--accent, var(--color-foreground));
 }
 
-case-study-page .cs-feature {
+.case-study-page .cs-feature {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  background: #1a1b19;
+  background: var(--color-surface);
   border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   padding: 16px 16px 24px;
   margin: 0;
 }
 
-case-study-page .cs-feature-image {
+.case-study-page .cs-feature-image {
   width: 100%;
   aspect-ratio: 16 / 10;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background:
     repeating-linear-gradient(
       45deg,
@@ -461,8 +480,8 @@ case-study-page .cs-feature-image {
   letter-spacing: 0.06em;
 }
 
-case-study-page img.cs-feature-image,
-case-study-page video.cs-feature-image {
+.case-study-page img.cs-feature-image,
+.case-study-page video.cs-feature-image {
   display: block;
   width: 100%;
   height: auto;
@@ -471,30 +490,30 @@ case-study-page video.cs-feature-image {
   object-fit: contain;
 }
 
-case-study-page .cs-feature-caption {
+.case-study-page .cs-feature-caption {
   font-size: 0.95rem;
   color: rgba(255, 255, 255, 0.7);
   line-height: 1.6;
   padding: 0 8px;
 }
 
-case-study-page .cs-bare-image {
+.case-study-page .cs-bare-image {
   display: block;
   width: 100%;
   height: auto;
   margin: 0;
 }
 
-case-study-page .cs-carousel {
+.case-study-page .cs-carousel {
   position: relative;
   width: 100%;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   aspect-ratio: 4 / 3;
-  background: #0e0f0d;
+  background: var(--color-surface-deep);
 }
 
-case-study-page .cs-carousel-track {
+.case-study-page .cs-carousel-track {
   position: absolute;
   inset: 0;
   display: flex;
@@ -502,7 +521,7 @@ case-study-page .cs-carousel-track {
   will-change: transform;
 }
 
-case-study-page .cs-carousel-slide {
+.case-study-page .cs-carousel-slide {
   flex: 0 0 100%;
   width: 100%;
   height: 100%;
@@ -511,25 +530,25 @@ case-study-page .cs-carousel-slide {
   justify-content: center;
 }
 
-case-study-page .cs-carousel-slide img {
+.case-study-page .cs-carousel-slide img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-case-study-page .cs-carousel-arrow {
+.case-study-page .cs-carousel-arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
   width: 40px;
   height: 40px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #fff;
+  color: var(--color-foreground);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -540,35 +559,35 @@ case-study-page .cs-carousel-arrow {
   z-index: 2;
 }
 
-case-study-page .cs-carousel-arrow:hover {
+.case-study-page .cs-carousel-arrow:hover {
   background: rgba(0, 0, 0, 0.65);
 }
 
-case-study-page .cs-carousel-arrow svg {
+.case-study-page .cs-carousel-arrow svg {
   width: 18px;
   height: 18px;
   fill: currentColor;
 }
 
-case-study-page .cs-carousel-arrow.prev { left: 12px; }
-case-study-page .cs-carousel-arrow.next { right: 12px; }
+.case-study-page .cs-carousel-arrow.prev { left: 12px; }
+.case-study-page .cs-carousel-arrow.next { right: 12px; }
 
-case-study-page .cs-carousel-arrow:disabled {
+.case-study-page .cs-carousel-arrow:disabled {
   opacity: 0 !important;
   pointer-events: none;
 }
 
-case-study-page .cs-carousel:hover .cs-carousel-arrow:not(:disabled) {
+.case-study-page .cs-carousel:hover .cs-carousel-arrow:not(:disabled) {
   opacity: 1;
 }
 
 @media (hover: none) {
-  case-study-page .cs-carousel-arrow:not(:disabled) {
+  .case-study-page .cs-carousel-arrow:not(:disabled) {
     opacity: 1;
   }
 }
 
-case-study-page .cs-carousel-dots {
+.case-study-page .cs-carousel-dots {
   position: absolute;
   bottom: 12px;
   left: 50%;
@@ -580,13 +599,13 @@ case-study-page .cs-carousel-dots {
   background: rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
-case-study-page .cs-carousel-dot {
+.case-study-page .cs-carousel-dot {
   width: 6px;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.35);
   border: 0;
   padding: 0;
@@ -594,27 +613,28 @@ case-study-page .cs-carousel-dot {
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
-case-study-page .cs-carousel-dot.active {
-  background: #fff;
+.case-study-page .cs-carousel-dot.active {
+  background: var(--color-foreground);
   transform: scale(1.15);
 }
 
-case-study-page .cs-back-rail {
-  margin-bottom: 32px;
+.case-study-page .cs-back-rail {
+  margin-bottom: var(--space-xl);
 }
 
-case-study-page .cs-back {
+.case-study-page .cs-back {
   background: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.7);
   padding: 8px 14px 8px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-family: inherit;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  text-decoration: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -623,18 +643,18 @@ case-study-page .cs-back {
   transition: color 0.2s, background 0.2s;
 }
 
-case-study-page .cs-back:hover {
-  color: #fff;
+.case-study-page .cs-back:hover {
+  color: var(--color-foreground);
   background: rgba(255, 255, 255, 0.09);
 }
 
-case-study-page .cs-back svg {
+.case-study-page .cs-back svg {
   width: 14px;
   height: 14px;
   fill: currentColor;
 }
 
-case-study-page .cs-not-found {
+.case-study-page .cs-not-found {
   text-align: center;
   color: rgba(255, 255, 255, 0.5);
   padding-top: 160px;

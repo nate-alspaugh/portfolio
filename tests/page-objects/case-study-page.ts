@@ -1,4 +1,4 @@
-import { Page, expect } from '@playwright/test';
+import { Page } from '@playwright/test';
 
 /**
  * Page object for a case study page.
@@ -6,9 +6,9 @@ import { Page, expect } from '@playwright/test';
 export class CaseStudyPage {
   constructor(private page: Page) {}
 
-  /** The case study page component */
+  /** The case study page container */
   get caseStudy() {
-    return this.page.locator('case-study-page');
+    return this.page.locator('[data-case-study-page]');
   }
 
   /** Case study heading/eyebrow ("Case study · 2026") */
@@ -38,10 +38,10 @@ export class CaseStudyPage {
 
   /** All section headings within the case study */
   get sectionHeadings() {
-    return this.page.locator('case-study-page h2.cs-section-heading');
+    return this.page.locator('[data-case-study-page] h2.cs-section-heading');
   }
 
-  /** Back button */
+  /** Back link */
   get backButton() {
     return this.page.locator('.cs-back');
   }
@@ -51,59 +51,43 @@ export class CaseStudyPage {
     return this.page.locator('.cs-coming-soon');
   }
 
-  /**
-   * Navigate to a case study by slug and wait for it to load.
-   */
+  /** Navigate to a case study by slug and wait for it to load. */
   async navigateTo(slug: string) {
     await this.page.goto(`/work/${slug}`);
     await this.waitForLoaded();
   }
 
-  /**
-   * Waits for the case study page to be ready.
-   */
+  /** Waits for the case study page to be ready. */
   async waitForLoaded() {
     await this.caseStudy.waitFor({ state: 'attached' });
   }
 
-  /**
-   * Clicks the back button and navigates to the home page.
-   */
+  /** Clicks the back link and navigates to the home page. */
   async goBack() {
     await this.backButton.click();
   }
 
-  /**
-   * Returns the case study title text.
-   */
+  /** Returns the case study title text. */
   async getTitle() {
     return this.title.textContent();
   }
 
-  /**
-   * Returns the intro (tagline) text.
-   */
+  /** Returns the intro (tagline) text. */
   async getIntro() {
     return this.intro.textContent();
   }
 
-  /**
-   * Returns the section headings as an array.
-   */
+  /** Returns the section headings as an array. */
   async getSectionHeadings() {
     return (await this.sectionHeadings.allTextContents()).filter(Boolean);
   }
 
-  /**
-   * Checks if the page has an intro block visible.
-   */
+  /** Checks if the page has an intro block visible. */
   async hasIntro() {
     return this.intro.isVisible();
   }
 
-  /**
-   * Checks if the page renders "Coming soon" (unpublished).
-   */
+  /** Checks if the page renders "Coming soon" (unpublished). */
   async isComingSoon() {
     return this.comingSoon.isVisible();
   }

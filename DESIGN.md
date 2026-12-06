@@ -133,9 +133,9 @@ Four radius tokens cover everything: `sm` for inline cards and callouts, `md` fo
 
 ## Components
 
-- **`<key-card>`** — the holographic centerpiece. Owns its own shader, tilt, and haptics; do not restyle from outside.
-- **`<home-bio>`, `<work-list>`, `<contact-links>`** — light/shadow DOM hybrids; visible content lives in shadow, with a `.seo-fallback` clone in light DOM for crawlers. Keep both in sync when editing copy.
-- **`case-study-page`** — light DOM, served via the prerender plugin. Class names are namespaced `cs-*`. Variants: `cs-section`, `cs-feature`, `cs-callout`, `cs-carousel`, `cs-bare-image`.
+- **`<key-card>`** — the holographic centerpiece Web Component. Owns its own shader, tilt, and haptics; do not restyle from outside.
+- **`HomeBio`, `WorkList`, `ContactLinks`** — Astro light-DOM components rendering semantic static HTML directly (no Shadow DOM or `.seo-fallback` duplication).
+- **`/work/[slug]` (`.case-study-page`)** — static Astro case-study pages. Class names are namespaced `cs-*`. Variants: `cs-section`, `cs-feature`, `cs-callout`, `cs-carousel`, `cs-bare-image`.
 - **`<main-nav>`** — top navigation. Active links use the chartreuse accent.
 - **`<foil-tweaker>`** — dev-only panel for tuning the key card's foil parameters; gated, not part of production UI.
 

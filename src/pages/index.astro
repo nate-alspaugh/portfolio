@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeBio from '../components/HomeBio.astro';
+import WorkList from '../components/WorkList.astro';
+import ContactLinks from '../components/ContactLinks.astro';
+---
+
+<BaseLayout canonicalPath="/" includePersonSchema={true}>
+  <main class="hero">
+    <h1 class="sr-only">Nathan Alspaugh — AI-Native Sr. Product Designer</h1>
+    <div class="hero-name" aria-hidden="true">
+      <span>Nathan</span>
+      <span>Alspaugh</span>
+    </div>
+    <div class="home-grid">
+      <HomeBio class="home-grid__bio" />
+      <div class="home-grid__badge">
+        <key-card></key-card>
+      </div>
+      <div class="home-grid__right">
+        <WorkList />
+        <ContactLinks />
+      </div>
+    </div>
+  </main>
+
+  <script>
+    import '../components/key-card.js';
+  </script>
+</BaseLayout>

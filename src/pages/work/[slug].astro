@@ -1,0 +1,306 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { projects, type Project } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+
+function escapeHtml(str: string): string {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatParagraph(str: string): string {
+  return escapeHtml(str)
+    .replace(/\*\*(.*?)\*\*/g, '<span class="bold-text">$1</span>')
+    .replace(/\n/g, '<br>');
+}
+---
+
+<BaseLayout
+  title={`Nathan Alspaugh | ${project.title}`}
+  description={project.description}
+  canonicalPath={`/work/${project.slug}`}
+>
+  <article
+    class="case-study-page"
+    data-case-study-page
+    data-slug={project.slug}
+    style={project.accent ? `--accent: ${project.accent};` : undefined}
+  >
+    <div class="cs-wrap">
+      <div class="cs-back-rail">
+        <a class="cs-back" href="/" data-back aria-label="Back to home">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+          </svg>
+          Back
+        </a>
+      </div>
+
+      <div class="cs-content">
+        <div class="cs-eyebrow">Case study · {project.year}</div>
+        <h1 class="cs-title">{project.title}</h1>
+        {project.intro && <p class="cs-intro">{project.intro}</p>}
+
+        {project.heroVideo ? (
+          <video class="cs-hero-image" autoplay loop muted playsinline preload="auto">
+            <source src={project.heroVideo} type="video/mp4" />
+          </video>
+        ) : project.heroImage ? (
+          <img
+            class="cs-hero-image"
+            src={project.heroImage.src}
+            width={project.heroImage.width}
+            height={project.heroImage.height}
+            alt={project.title}
+          />
+        ) : null}
+
+        {project.sections ? (
+          <div class="cs-sections">
+            {project.sections.map((section) => {
+              if (section.type === 'hero-placeholder') {
+                return <div class="cs-hero-placeholder">{section.label ?? ''}</div>;
+              }
+              if (section.type === 'section') {
+                return (
+                  <section class="cs-section">
+                    <h2 class="cs-section-heading">{section.heading}</h2>
+                    {section.body && <p class="cs-section-body">{section.body}</p>}
+                    {section.items && section.items.length > 0 && (
+                      <ul class="cs-section-list">
+                        {section.items.map((item) => <li>{item}</li>)}
+                      </ul>
+                    )}
+                  </section>
+                );
+              }
+              if (section.type === 'paragraph') {
+                return (
+                  <>
+                    <p class="cs-paragraph-body" set:html={formatParagraph(section.body)} />
+                    {section.items && section.items.length > 0 && (
+                      <ul class="cs-section-list">
+                        {section.items.map((item) => <li>{item}</li>)}
+                      </ul>
+                    )}
+                  </>
+                );
+              }
+              if (section.type === 'inline-text') {
+                return (
+                  <p class="inlineSubheading">
+                    <em><strong>{section.text}</strong></em>
+                  </p>
+                );
+              }
+              if (section.type === 'list-items') {
+                return (
+                  <ul class="cs-section-list">
+                    {section.items.map((item) => <li>{item}</li>)}
+                  </ul>
+                );
+              }
+              if (section.type === 'callout') {
+                return (
+                  <aside class="cs-callout">
+                    {section.eyebrow && <div class="cs-callout-eyebrow">{section.eyebrow}</div>}
+                    <p class="cs-callout-body">{section.body}</p>
+                    {section.quote && (
+                      <div class="cs-callout-quote">
+                        {section.quoteLabel && (
+                          <div class="cs-callout-quote-label">{section.quoteLabel}</div>
+                        )}
+                        <div class="cs-callout-quote-text">{section.quote}</div>
+                      </div>
+                    )}
+                  </aside>
+                );
+              }
+              if (section.type === 'image') {
+                return (
+                  <img
+                    class="cs-bare-image"
+                    src={section.image.src}
+                    width={section.image.width}
+                    height={section.image.height}
+                    alt={section.label ?? ''}
+                    style={section.aspectRatio ? `aspect-ratio: ${section.aspectRatio};` : undefined}
+                  />
+                );
+              }
+              if (section.type === 'feature') {
+                const ratioStyle = section.aspectRatio
+                  ? `aspect-ratio: ${section.aspectRatio};`
+                  : undefined;
+                return (
+                  <figure class="cs-feature">
+                    {section.video ? (
+                      <video
+                        class="cs-feature-image"
+                        autoplay
+                        loop
+                        muted
+                        playsinline
+                        preload="auto"
+                        style={ratioStyle}
+                      >
+                        <source src={section.video} type="video/mp4" />
+                      </video>
+                    ) : section.image ? (
+                      <img
+                        class="cs-feature-image"
+                        src={section.image.src}
+                        width={section.image.width}
+                        height={section.image.height}
+                        alt={section.caption ?? section.label ?? ''}
+                        style={ratioStyle}
+                      />
+                    ) : null}
+                    {section.caption && (
+                      <figcaption class="cs-feature-caption">{section.caption}</figcaption>
+                    )}
+                  </figure>
+                );
+              }
+              if (section.type === 'carousel') {
+                const images = section.images ?? [];
+                return (
+                  <figure class="cs-feature">
+                    <div class="cs-carousel" data-count={images.length}>
+                      <div class="cs-carousel-track">
+                        {images.map((img) => (
+                          <div class="cs-carousel-slide">
+                            <img
+                              src={img.image.src}
+                              width={img.image.width}
+                              height={img.image.height}
+                              alt={img.alt}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                      <button class="cs-carousel-arrow prev" aria-label="Previous slide" disabled>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+                        </svg>
+                      </button>
+                      <button
+                        class="cs-carousel-arrow next"
+                        aria-label="Next slide"
+                        disabled={images.length <= 1}
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z" />
+                        </svg>
+                      </button>
+                      <div class="cs-carousel-dots">
+                        {images.map((_, i) => (
+                          <button
+                            class:list={['cs-carousel-dot', i === 0 && 'active']}
+                            data-index={i}
+                            aria-label={`Go to slide ${i + 1}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    {section.caption && (
+                      <figcaption class="cs-feature-caption">{section.caption}</figcaption>
+                    )}
+                  </figure>
+                );
+              }
+              return null;
+            })}
+          </div>
+        ) : (
+          <div class="cs-coming-soon">Coming soon</div>
+        )}
+      </div>
+    </div>
+  </article>
+
+  <script>
+    const page = document.querySelector('[data-case-study-page]');
+    if (page) {
+      // Viewport-centered video play/pause
+      const videos = Array.from(page.querySelectorAll('video'));
+      if (videos.length) {
+        const check = () => {
+          const vh = window.innerHeight;
+          for (const v of videos) {
+            const r = v.getBoundingClientRect();
+            const center = r.top + r.height / 2;
+            const inCenter = center > 0 && center < vh;
+            if (inCenter) {
+              if (v.paused) v.play().catch(() => {});
+            } else if (!v.paused) {
+              v.pause();
+            }
+          }
+        };
+
+        let raf = 0;
+        const onScroll = () => {
+          if (raf) return;
+          raf = requestAnimationFrame(() => {
+            raf = 0;
+            check();
+          });
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        videos.forEach((v) => v.addEventListener('loadedmetadata', check));
+        check();
+      }
+
+      // Carousels
+      page.querySelectorAll<HTMLElement>('.cs-carousel').forEach((carousel) => {
+        const track = carousel.querySelector<HTMLElement>('.cs-carousel-track');
+        const prev = carousel.querySelector<HTMLButtonElement>('.cs-carousel-arrow.prev');
+        const next = carousel.querySelector<HTMLButtonElement>('.cs-carousel-arrow.next');
+        const dots = Array.from(carousel.querySelectorAll<HTMLButtonElement>('.cs-carousel-dot'));
+        const count = Number(carousel.dataset.count) || 0;
+        if (!track || !prev || !next) return;
+
+        let index = 0;
+        const update = () => {
+          track.style.transform = `translateX(-${index * 100}%)`;
+          dots.forEach((d, i) => d.classList.toggle('active', i === index));
+          prev.disabled = index === 0;
+          next.disabled = index >= count - 1;
+        };
+
+        const go = (i: number) => {
+          index = Math.max(0, Math.min(count - 1, i));
+          update();
+        };
+
+        prev.addEventListener('click', () => go(index - 1));
+        next.addEventListener('click', () => go(index + 1));
+        dots.forEach((d) => {
+          d.addEventListener('click', () => {
+            const i = Number(d.dataset.index);
+            if (!Number.isNaN(i)) go(i);
+          });
+        });
+        update();
+      });
+    }
+  </script>
+</BaseLayout>

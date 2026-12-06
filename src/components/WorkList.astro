@@ -1,0 +1,295 @@
+---
+import { projects } from '../data/projects';
+---
+
+<section class="work-list" data-work-list aria-labelledby="featured-work-heading">
+  <h2 id="featured-work-heading" class="label">Featured work</h2>
+  <div class="list">
+    {projects.map((p) => {
+      const heroImageSrc = p.heroImage?.src;
+      const thumb = p.heroVideo ? (
+        <span class="row-thumb" aria-hidden="true">
+          <video src={p.heroVideo} autoplay loop muted playsinline preload="auto" />
+        </span>
+      ) : heroImageSrc ? (
+        <span class="row-thumb" aria-hidden="true">
+          <img src={heroImageSrc} alt="" width={p.heroImage?.width} height={p.heroImage?.height} />
+        </span>
+      ) : null;
+
+      if (p.comingSoon) {
+        return (
+          <div class="row row--disabled" data-slug={p.slug} aria-disabled="true">
+            <span class="row-title">
+              {thumb}
+              <span>{p.title}</span>
+            </span>
+            <span class="coming-soon">Coming soon</span>
+          </div>
+        );
+      }
+
+      return (
+        <a
+          class="row"
+          href={`/work/${p.slug}`}
+          data-slug={p.slug}
+          data-preview-video={p.heroVideo ?? ''}
+          data-preview-image={heroImageSrc ?? ''}
+        >
+          <span class="row-title">
+            {thumb}
+            <span>{p.title}</span>
+          </span>
+        </a>
+      );
+    })}
+  </div>
+
+  <div class="hover-preview" data-hover-preview aria-hidden="true">
+    <img alt="" />
+    <video muted loop playsinline preload="auto"></video>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+
+  const root = document.querySelector('[data-work-list]');
+  if (root) {
+    const preview = root.querySelector<HTMLElement>('[data-hover-preview]');
+    const previewImg = preview?.querySelector('img');
+    const previewVideo = preview?.querySelector('video');
+
+    if (preview && previewImg && previewVideo) {
+      let activeRow: HTMLElement | null = null;
+      const quickX = gsap.quickTo(preview, 'x', { duration: 0.35, ease: 'power3.out' });
+      const quickY = gsap.quickTo(preview, 'y', { duration: 0.35, ease: 'power3.out' });
+
+      const cursorOffset = (cx: number, cy: number) => {
+        const gap = 16;
+        const w = preview.offsetWidth || 190;
+        const h = preview.offsetHeight || 142;
+        return { x: cx - w - gap, y: cy - h - gap };
+      };
+
+      const onRowEnter = (e: MouseEvent, row: HTMLElement) => {
+        activeRow = row;
+        const videoSrc = row.dataset.previewVideo;
+        const imageSrc = row.dataset.previewImage;
+
+        if (videoSrc) {
+          if (previewVideo.getAttribute('src') !== videoSrc) {
+            previewVideo.src = videoSrc;
+          }
+          preview.classList.remove('show-image');
+          preview.classList.add('show-video');
+          previewVideo.play().catch(() => {});
+        } else if (imageSrc) {
+          if (previewImg.getAttribute('src') !== imageSrc) {
+            previewImg.src = imageSrc;
+          }
+          preview.classList.remove('show-video');
+          preview.classList.add('show-image');
+          previewVideo.pause();
+        }
+
+        const { x, y } = cursorOffset(e.clientX, e.clientY);
+        gsap.set(preview, { x, y });
+        gsap.to(preview, {
+          opacity: 1,
+          duration: 0.18,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        });
+      };
+
+      const onRowLeave = () => {
+        activeRow = null;
+        previewVideo.pause();
+        gsap.to(preview, {
+          opacity: 0,
+          duration: 0.15,
+          ease: 'power2.in',
+          overwrite: 'auto',
+        });
+      };
+
+      root.querySelectorAll<HTMLElement>('a.row').forEach((row) => {
+        if (!row.dataset.previewVideo && !row.dataset.previewImage) return;
+        row.addEventListener('mouseenter', (e) => onRowEnter(e, row));
+        row.addEventListener('mouseleave', onRowLeave);
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (!activeRow) return;
+        const { x, y } = cursorOffset(e.clientX, e.clientY);
+        quickX(x);
+        quickY(y);
+      });
+
+      document.addEventListener('mouseleave', () => {
+        if (activeRow) onRowLeave();
+      });
+    }
+  }
+</script>
+
+<style>
+  .work-list {
+    display: block;
+    font-family: var(--font-geist-mono);
+  }
+
+  .label {
+    display: block;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
+    margin: 0 0 28px;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.9);
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    transition: color 140ms ease;
+  }
+
+  .row-thumb {
+    display: none;
+    flex-shrink: 0;
+    width: 56px;
+    aspect-ratio: 4 / 3;
+    border-radius: 4px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .row-thumb img,
+  .row-thumb video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .row:first-child {
+    border-top: 0.5px solid rgba(255, 255, 255, 0.6);
+  }
+
+  .row:hover,
+  .row:focus-visible {
+    color: var(--color-accent);
+    outline: none;
+  }
+
+  .row--disabled {
+    cursor: default;
+    color: rgba(255, 255, 255, 0.5);
+    position: relative;
+  }
+
+  .row--disabled:hover,
+  .row--disabled:focus-visible {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .row-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .coming-soon {
+    margin-left: auto;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.5);
+    border: 0.5px solid rgba(255, 255, 255, 0.35);
+    border-radius: var(--radius-pill);
+    padding: 3px 10px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 140ms ease;
+  }
+
+  .row--disabled:hover .coming-soon,
+  .row--disabled:focus-visible .coming-soon {
+    opacity: 1;
+  }
+
+  @media (hover: none), (max-width: 1023px) {
+    .coming-soon {
+      opacity: 1;
+    }
+  }
+
+  .hover-preview {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 190px;
+    aspect-ratio: 4 / 3;
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+    border-radius: 10px;
+    overflow: hidden;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
+    z-index: 9999;
+  }
+
+  .hover-preview img,
+  .hover-preview video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+
+  .hover-preview.show-image img,
+  .hover-preview.show-video video {
+    display: block;
+  }
+
+  @media (hover: none), (max-width: 1023px) {
+    .hover-preview {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .label {
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .row {
+      font-size: 14px;
+      padding: 12px 0;
+    }
+
+    .row-thumb {
+      display: block;
+    }
+  }
+</style>
