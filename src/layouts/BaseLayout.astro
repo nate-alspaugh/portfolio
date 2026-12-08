@@ -75,9 +75,5 @@ const personSchema = {
   <body>
     <slot />
     {enableScootch && <ScootchDev client:only="react" />}
-    <script>
-      import { inject } from '@vercel/analytics';
-      inject();
-    </script>
   </body>
 </html>

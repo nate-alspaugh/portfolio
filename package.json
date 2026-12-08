@@ -8,6 +8,7 @@
     "dev:scootch": "SCOOTCH=1 astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "preview:cf": "wrangler dev",
     "astro": "astro"
   },
   "devDependencies": {
@@ -18,7 +19,6 @@
   "dependencies": {
     "@astrojs/react": "^7.1.9",
     "@astrojs/sitemap": "^3.7.7",
-    "@vercel/analytics": "^2.0.1",
     "astro": "^7.4.14",
     "geist": "^1.7.0",
     "gsap": "^3.15.0",
